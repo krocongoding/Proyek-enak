@@ -10,7 +10,7 @@ WORKDIR /app
 COPY . .
 
 # Copy the .env file
-COPY .env .env
+# COPY .env .env
 
 RUN composer install
 
