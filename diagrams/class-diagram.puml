@@ -1,0 +1,283 @@
+@startuml Class Diagram - CRM Twins Salon
+
+title Class Diagram (Database Schema)\nCRM Salon "Twins Salon"
+
+'====================
+' Layout Settings
+'====================
+skinparam defaultTextAlignment center
+skinparam packageBorderColor Black
+skinparam packageBackgroundColor WhiteSmoke
+skinparam class {
+    BackgroundColor White
+    BorderColor Black
+    ArrowColor Black
+    AttributeIconSize 0
+}
+
+left to right direction
+
+'====================
+' PACKAGE: Authentication & Users
+'====================
+package "Authentication & Users" {
+
+    class Role {
+        + id: bigint PK
+        + name: string
+        + status: boolean
+        + created_at: timestamp
+        + updated_at: timestamp
+        --
+        + users(): HasMany
+    }
+
+    class User {
+        + id: bigint PK
+        + name: string
+        + email: string UNIQUE
+        + email_verified_at: timestamp|null
+        + password: string
+        + phone_number: string UNIQUE|null
+        + role_id: bigint FK
+        + status: boolean
+        + profile_photo_path: string|null
+        + created_at: timestamp
+        + updated_at: timestamp
+        --
+        + role(): BelongsTo
+        + cart(): HasOne
+    }
+
+    Role "1" -right-> "0..*" User : has >
+    User "1" -left-> "1" Role : belongs to >
+
+}
+
+'====================
+' PACKAGE: Service Catalog
+'====================
+package "Service Catalog" {
+
+    class Category {
+        + id: bigint PK
+        + name: string
+        + created_at: timestamp
+        + updated_at: timestamp
+        --
+        + services(): HasMany
+    }
+
+    class Service {
+        + id: bigint PK
+        + name: string
+        + slug: string UNIQUE
+        + description: string
+        + image: string|null
+        + price: decimal(12,2)
+        + notes: string|null
+        + allergens: string|null
+        + benefits: string|null
+        + aftercare_tips: string|null
+        + cautions: string|null
+        + category_id: bigint FK|null
+        + is_hidden: boolean
+        + created_at: timestamp
+        + updated_at: timestamp
+        --
+        + category(): BelongsTo
+        + hits(): HasMany
+        + appointments(): HasMany
+    }
+
+    Category "1" -right-> "0..*" Service : contains >
+    Service "0..*" -left-> "1" Category : categorized under >
+
+}
+
+'====================
+' PACKAGE: Booking (Cart & Schedule)
+'====================
+package "Booking & Schedule" {
+
+    class Cart {
+        + id: bigint PK
+        + uuid: uuid UNIQUE
+        + user_id: bigint FK
+        + is_paid: boolean
+        + is_cancelled: boolean
+        + is_abandoned: boolean
+        + total: double(10,2)
+        + created_at: timestamp
+        + updated_at: timestamp
+        --
+        + user(): BelongsTo
+        + services(): BelongsToMany
+    }
+
+    class CartService {
+        + id: bigint PK
+        + cart_id: bigint FK
+        + service_id: bigint FK
+        + time_slot_id: bigint FK
+        + location_id: bigint FK
+        + date: date
+        + start_time: time
+        + end_time: time
+        + price: double(10,2)
+        + created_at: timestamp
+        + updated_at: timestamp
+    }
+
+    class Location {
+        + id: bigint PK
+        + name: string
+        + address: string
+        + status: boolean
+        + created_at: timestamp
+        + updated_at: timestamp
+    }
+
+    class TimeSlot {
+        + id: bigint PK
+        + start_time: time
+        + end_time: time
+        + created_at: timestamp
+        + updated_at: timestamp
+        --
+        + appointments(): HasMany
+    }
+
+    ' Cart - Service (Many to Many via CartService)
+    Cart "1" -right-> "0..*" CartService : contains >
+    Service "1" -right-> "0..*" CartService : included in >
+    CartService "0..*" -left-> "1" Cart
+    CartService "0..*" -left-> "1" Service
+
+    CartService "0..*" -right-> "1" TimeSlot : scheduled at >
+    CartService "0..*" -right-> "1" Location : held at >
+
+}
+
+'====================
+' PACKAGE: Appointments
+'====================
+package "Appointments" {
+
+    class Appointment {
+        + id: bigint PK
+        + appointment_code: string UNIQUE
+        + cart_id: bigint FK
+        + user_id: bigint FK
+        + service_id: bigint FK
+        + date: date
+        + time_slot_id: bigint FK
+        + start_time: time
+        + end_time: time
+        + location_id: bigint FK
+        + total: double(10,2)
+        + status: boolean
+        + created_at: timestamp
+        + updated_at: timestamp
+        --
+        + user(): BelongsTo
+        + service(): BelongsTo
+        + timeSlot(): BelongsTo
+        + cart(): BelongsTo
+        + location(): BelongsTo
+    }
+
+}
+
+'====================
+' PACKAGE: Payments
+'====================
+package "Payments" {
+
+    class Payment {
+        + id: bigint PK
+        + cart_id: bigint FK
+        + user_id: bigint FK
+        + method: string(20)
+        + reference_code: string|null
+        + proof_path: string|null
+        + proof_original_name: string|null
+        + status: string
+        + amount: double(10,2)
+        + created_at: timestamp
+        + updated_at: timestamp
+        --
+        + cart(): BelongsTo
+        + user(): BelongsTo
+    }
+
+}
+
+'====================
+' PACKAGE: Analytics & Promotions
+'====================
+package "Analytics & Promotions" {
+
+    class ServiceHit {
+        + id: bigint PK
+        + service_id: bigint FK
+        + hit_time: timestamp
+        + analytic_data_type: string
+        + user_id: string|null
+        + created_at: timestamp
+        + updated_at: timestamp
+        --
+        + service(): BelongsTo
+        + user(): BelongsTo
+    }
+
+    class Deal {
+        + id: bigint PK
+        + name: string
+        + description: string
+        + discount: double
+        + start_date: date
+        + end_date: date
+        + is_hidden: boolean
+        + created_at: timestamp
+        + updated_at: timestamp
+    }
+
+}
+
+'====================
+' Cross-Package Relationships
+'====================
+
+' User -> Cart
+User "1" -down-> "0..1" Cart : has >
+
+' User -> Appointment
+User "1" -down-> "0..*" Appointment : makes >
+
+' User -> Payment
+User "1" -down-> "0..*" Payment : pays >
+
+' User -> ServiceHit
+User "1" -down-> "0..*" ServiceHit : records >
+
+' Service -> Appointment
+Service "1" -down-> "0..*" Appointment : booked in >
+
+' Service -> ServiceHit
+Service "1" -down-> "0..*" ServiceHit : tracked >
+
+' Cart -> Appointment
+Cart "1" -down-> "0..*" Appointment : from >
+
+' Cart -> Payment
+Cart "1" -down-> "0..*" Payment : for >
+
+' TimeSlot -> Appointment
+TimeSlot "1" -down-> "0..*" Appointment : has >
+
+' Location -> Appointment
+Location "1" -down-> "0..*" Appointment : hosts >
+
+@enduml
+
