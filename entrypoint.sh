@@ -56,6 +56,9 @@ if [ "${ROLE}" = "queue" ]; then
     echo "Menjalankan queue:work..."
     exec php artisan queue:work --sleep=3 --tries=3 --max-time=3600
 else
-    echo "Menjalankan php artisan serve di port 8000..."
-    exec php artisan serve --host=0.0.0.0 --port=8000
+    # Railway mengirim traffic ke port yang ditentukan env PORT (default 3000).
+    # Gunakan $PORT agar aplikasi bisa diakses.
+    PORT="${PORT:-3000}"
+    echo "Menjalankan php artisan serve di port ${PORT}..."
+    exec php artisan serve --host=0.0.0.0 --port=${PORT}
 fi

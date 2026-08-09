@@ -80,6 +80,8 @@ RUN mkdir -p storage/framework/cache/data \
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
-EXPOSE 8000
+# Railway mengirim traffic ke port $PORT (default 3000). EXPOSE hanya dokumentasi,
+# port sebenarnya diatur oleh env PORT di entrypoint.
+EXPOSE 3000
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
