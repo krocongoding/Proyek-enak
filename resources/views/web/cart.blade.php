@@ -142,7 +142,7 @@
                         <h3 class="font-semibold mb-2">QR Code</h3>
                         <p class="text-sm text-gray-600 mb-3">Scan QR untuk pembayaran.</p>
                         <div class="bg-gray-50 border rounded p-3 flex items-center justify-center h-64">
-                            <img src="{{ asset('storage/QRpayment.jpg') }}" alt="QR Payment" class="max-h-full max-w-full object-contain">
+                            <img src="{{ asset('images/QRpayment.jpg') }}" alt="QR Payment" class="max-h-full max-w-full object-contain">
                         </div>
                         <form class="mt-3" action="{{ route('cart.payment', ['paymentMethod' => 'qr']) }}" method="post" enctype="multipart/form-data">
                             @csrf
