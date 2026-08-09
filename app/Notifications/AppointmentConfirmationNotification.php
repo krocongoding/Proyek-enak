@@ -29,7 +29,7 @@ class AppointmentConfirmationNotification extends Notification implements Should
     {
         return (new MailMessage)
             ->subject( 'Appointment Confirmation - Twins Salon 🎉' . $this->appointment->service->name)
-            ->from('noreply@salonbliss.com')
+            ->from('kokacola370@gmail.com')
             ->greeting('Hello ' . $notifiable->name . '!')
             ->line('Your appointment for ' . $this->appointment->service->name . ' has been confirmed!')
             // invoice
