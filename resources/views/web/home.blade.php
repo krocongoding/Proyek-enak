@@ -119,15 +119,6 @@ Booking sekarang</a>
     </section>
 
 
-            @endif
-        @endforeach
-    @else
-        <p class="mx-auto text-center block text-gray-700 md:mb-12 md:pb-0">
-            No Deals Found
-        </p>
-    @endif
-</div>
-    </section>
 
    
 
