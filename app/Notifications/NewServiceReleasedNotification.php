@@ -28,7 +28,7 @@ class NewServiceReleasedNotification extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject( $this->service->name . ' now available at Twins Salon!')
-            ->from('info@salonbliss.com')
+            ->from('TwinSalon@twinsalon.my.id')
             ->greeting('Hello ' . $notifiable->name . '!')
             ->line('Big News! 🎉')
             ->line('Introducing ' . $this->service->name . ' - our latest service!')

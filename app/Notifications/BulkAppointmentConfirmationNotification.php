@@ -31,7 +31,7 @@ class BulkAppointmentConfirmationNotification extends Notification implements Sh
     {
         $mailMessage = (new MailMessage)
             ->subject('Appointments Confirmed - Twins Salon 🎉')
-            ->from('kokacola370@gmail.com')
+            ->from('TwinSalon@twinsalon.my.id')
             ->greeting('Hello ' . $notifiable->name . '!')
             ->line('Your appointments have been confirmed! Here are the details:');
 
